@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>亏了么 - Ozon 智能利润定价 (会员专享)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light: #f7f8fc;
+            --card-bg: #ffffff;
+            --primary: #6d5bff;
+            --primary-light: #ebe8ff;
+            --primary-hover: #5b4ae0;
+            --text-dark: #1a202c;
+            --text-body: #4a5568;
+            --text-light: #718096;
+            --border-color: #e2e8f0;
+            --green: #38a169;
+            --red: #e53e3e;
+            --purple: #805ad5;
+            --blue: #3182ce;
+            --orange: #dd6b20;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        body { 
+            font-family: 'Inter', 'Noto Sans SC', sans-serif; 
+            background-color: var(--bg-light); 
+            color: var(--text-body); 
+            margin: 0; padding: 20px; 
+            line-height: 1.6;
+        }
+
+        .container { 
+            max-width: 1200px; margin: 0 auto; 
+            display: grid; grid-template-columns: 1.2fr 0.8fr; 
+            gap: 30px; animation: fadeIn 0.5s ease-out;
+        }
+        @media(max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+        
+        .main-title {
+            grid-column: 1 / -1;
+            font-size: 2rem;
+            color: var(--text-dark);
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .card { 
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color);
+            border-radius: 16px; 
+            padding: 25px 30px; 
+            margin-bottom: 20px; 
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title { 
+            font-size: 1.25rem; 
+            font-weight: 700; 
+            color: var(--text-dark); 
+            margin-bottom: 25px; 
+            display: flex; align-items: center; 
+        }
+        .card-title .icon { 
+            background: var(--primary-light); 
+            color: var(--primary); 
+            width: 36px; height: 36px; 
+            border-radius: 10px; 
+            display: inline-flex; align-items: center; justify-content: center; 
+            margin-right: 15px;
+        }
+        .card-title .icon svg { width: 20px; height: 20px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+        .form-group label { 
+            font-size: 0.9rem; 
+            color: var(--text-body); 
+            margin-bottom: 8px; 
+            font-weight: 500;
+            display: block;
+        }
+        .form-group input, .form-group select { 
+            width: 100%; 
+            padding: 12px 14px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box; 
+            background: #fff;
+            color: var(--text-dark);
+            transition: all 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { 
+            border-color: var(--primary); 
+            outline: none; 
+            box-shadow: 0 0 0 3px rgba(109, 91, 255, 0.15);
+        }
+        .form-group input[readonly] { background-color: var(--bg-light); cursor: pointer; }
+        
+        .btn-main { 
+            width: 100%; 
+            padding: 16px; 
+            background: var(--primary); 
+            color: white; 
+            border: none;
+            border-radius: 10px; 
+            font-size: 1.1rem; 
+            font-family: inherit;
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            margin-top: 20px;
+        }
+        .btn-main:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(109, 91, 255, 0.3); }
+        
+        .btn-secondary { 
+            width: 100%; 
+            padding: 12px; 
+            background: transparent; 
+            color: var(--primary); 
+            border: 1px solid var(--primary);
+            border-radius: 8px; font-size: 1rem; font-weight: 600; 
+            cursor: pointer; transition: all 0.2s; margin-top: 15px; 
+        }
+        .btn-secondary:hover { background: var(--primary-light); }
+        #logistics-cross-validation-alert {
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--orange);
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        #resultPanel { display: none; animation: fadeIn 0.5s ease-out; }
+        .sticky-box { position: sticky; top: 20px; }
+        
+        #pricing-strategy-card .strategy-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        #pricing-strategy-card .strategy-row:last-child { border-bottom: none; }
+        #pricing-strategy-card .strategy-label { font-weight: 500; color: var(--text-body); }
+        #pricing-strategy-card .strategy-value { font-weight: 700; font-size: 1.1rem; color: var(--text-dark); }
+        #pricing-strategy-card #breakeven-cny-display { color: var(--red); }
+        #pricing-strategy-card #target-profit-cny { color: var(--green); }
+
+        #main-price-display { 
+            background: linear-gradient(45deg, #1a202c 0%, #2d3748 100%);
+            color: white; 
+            border-radius: 16px; 
+            padding: 30px; 
+            text-align: center; 
+            box-shadow: var(--shadow-lg);
+        }
+        #main-price-display .label { text-transform:uppercase; font-size:0.9rem; opacity:0.8; }
+        #main-price-display .price { 
+            font-size: 3.5rem; font-weight: 800; line-height: 1; 
+            margin: 10px 0; color: #fff;
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+        
+        .logistics-box { 
+            background: var(--primary-light);
+            border: 1px solid var(--primary); 
+            border-radius: 8px; padding: 15px; margin-top: 15px; display: none;
+        }
+        #logisticsSuggestion {
+            background: rgba(221, 107, 34, 0.1);
+            border-left: 4px solid var(--orange);
+            padding: 15px; margin-top: 15px; border-radius: 8px; display: none;
+        }
+        #logisticsSuggestion h4 { margin: 0 0 10px 0; color: var(--orange); font-weight: 600; }
+        #logisticsSuggestion ul { padding-left: 20px; margin: 0; font-size: 0.9rem; color: var(--text-body); }
+
+        .commission-selector-container { position: relative; }
+        #menus-wrapper { display: none; position: absolute; top: 100%; left: 0; z-index: 1000; margin-top: 5px; }
+        .dropdown-menu { 
+            display: none; position: absolute; background-color: var(--card-bg); 
+            border: 1px solid var(--border-color); border-radius: 12px; 
+            box-shadow: var(--shadow-lg); padding: 6px; font-size: 14px; 
+            color: var(--text-dark); min-width: 240px;
+        }
+        .menu-item { padding: 10px 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; transition: all 0.2s; border-radius: 8px; }
+        .menu-item:hover { background-color: var(--primary); color: white; }
+        .menu-item.has-submenu::after { content: '›'; font-size: 18px; color: var(--text-light); }
+        .menu-item:hover::after { color: white; }
+        
+        .share-card {
+            background: var(--primary-light);
+            border: 1px dashed var(--primary);
+            text-align: center;
+        }
+        #copy-feedback {
+            display: block; margin-top: 15px; color: var(--green);
+            font-weight: 600; opacity: 0; transition: opacity 0.5s;
+        }
+        
+        .timeline-container { padding-top: 20px; }
+        .timeline-item {
+            position: relative; padding-left: 30px; padding-bottom: 25px;
+            border-left: 2px solid var(--border-color);
+        }
+        .timeline-item:last-child { border-left: 2px solid transparent; padding-bottom: 0; }
+        .timeline-icon {
+            position: absolute; left: -13px; top: 0;
+            width: 24px; height: 24px; border-radius: 50%;
+            background-color: var(--bg-light); border: 2px solid var(--border-color);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .timeline-icon svg { width: 14px; height: 14px; }
+        .timeline-item.sale .timeline-icon { border-color: var(--green); color: var(--green); }
+        .timeline-item.cost .timeline-icon { border-color: var(--red); color: var(--red); }
+        .timeline-item.platform .timeline-icon { border-color: var(--purple); color: var(--purple); }
+        .timeline-item.profit .timeline-icon { border-color: var(--primary); color: var(--primary); }
+
+        .timeline-title {
+            font-weight: 600; color: var(--text-dark); margin-bottom: 5px;
+            display: flex; justify-content: space-between;
+        }
+        .timeline-title .value { font-weight: 700; }
+        .timeline-desc { font-size: 0.85rem; color: var(--text-light); }
+        .timeline-desc .detail { font-weight: 600; color: var(--text-body); }
+        
+        #verdict-card .verdict-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid var(--border-color);
+        }
+        #verdict-card .verdict-row:last-child { border-bottom: none; }
+        #verdict-summary {
+            margin-top: 15px; padding: 15px; border-radius: 8px;
+            font-weight: 500; text-align: center;
+        }
+        
+        /* --- 密码保护层样式 --- */
+        #password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        #password-box {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            box-shadow: var(--shadow-lg);
+        }
+        #password-box h2 {
+            color: var(--text-dark);
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        #password-box p {
+            color: var(--text-body);
+            margin-bottom: 20px;
+        }
+        #password-box img {
+            max-width: 200px;
+            margin: 10px auto;
+            display: block;
+            border-radius: 8px;
+        }
+        #password-input {
+            width: 100%;
+            padding: 12px 14px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        #password-input:focus {
+             border-color: var(--primary); 
+            outline: none; 
+            box-shadow: 0 0 0 3px rgba(109, 91, 255, 0.15);
+        }
+        #password-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        #password-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<!-- --- 密码保护层 --- -->
+<div id="password-overlay">
+    <div id="password-box">
+        <h2>会员访问</h2>
+        <p>请扫描下方二维码支付会员费后，联系管理员获取访问密码。</p>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://qr61.cn/oUFnyo/qXRqYs0" alt="微信支付二维码">
+        <a href="https://qr61.cn/oUFnyo/qXRqYs0" target="_blank" style="display:block; font-size: 12px; color: var(--text-light); margin-top: 5px;">如果二维码无法显示，请点击此链接</a>
+        <input type="password" id="password-input" placeholder="请输入访问密码">
+        <button id="password-submit">进入</button>
+    </div>
+</div>
+
+
+<div class="container">
+    <h1 class="main-title">亏了么 Ozon 智能利润定价</h1>
+    
+    <div class="step-wrapper">
+        <div class="card">
+            <div class="card-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M8.433 7.418c.158-.103.346-.195.574-.277.228-.082.48-.124.74-.124.26-0, .512.042.74.124.228.082.416.174.574.277a2.53 2.53 0 0 1 .84 1.08c.203.44.305.952.305 1.528-0 1.127-.333 2.023-.999 2.688s-1.528.999-2.585.999c-1.057 0-1.93-.333-2.585-.999s-.999-1.561-.999-2.688c0-.576.102-1.088.305-1.528.203-.44.492-.812.84-1.08Z"/><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-6.5-8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0Z" clip-rule="evenodd"/></svg></span>固定成本</div>
+            <div class="grid-2">
+                <div class="form-group"><label>商品采购价 (CNY)</label><input type="number" id="pdd" placeholder="15.00" onchange="autoUpdateReferencePrice()"></div>
+                <div class="form-group"><label>国内运费 (CNY)</label><input type="number" id="domShip" value="1"></div>
+                <div class="form-group"><label>贴单杂费 (CNY)</label><input type="number" id="cel" value="3.5" readonly></div>
+                <div class="form-group"><label>店铺税率</label><select id="monthlyFlow"><option value="safe">小微店铺 (免税)</option><option value="warn" selected>稳定店铺 (1%税)</option><option value="danger">规模店铺 (3%税)</option></select></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="m11.54 2.22 5.68 5.68a.75.75 0 0 1 .22 1.06l-5.68 5.68a.75.75 0 0 1-1.06-1.06l4.47-4.47H3.75a.75.75 0 0 1 0-1.5h11.18L10.48 3.28a.75.75 0 1 1 1.06-1.06Z" clip-rule="evenodd"/></svg></span>物流成本</div>
+            <div class="grid-2">
+                <div class="form-group"><label>参考售价 (CNY)</label><input type="number" id="refPrice" placeholder="用于判断物流分组"></div>
+                <div class="form-group"><label>物流服务商</label><select id="carrierSelect"><option value="All" selected>自动比价 (推荐)</option><option value="CEL">CEL (俄邮)</option><option value="GUOO">GUOO (国欧)</option><option value="UNI">UNI (优你)</option></select></div>
+            </div>
+            <div class="grid-2" style="margin-top:15px">
+                <div class="form-group"><label>包裹实重 (g)</label><input type="number" id="weight_g" placeholder="200" step="50"></div>
+                <div class="form-group"><label>外箱尺寸 (cm)</label><div class="grid-3"><input type="number" id="len" placeholder="长" value="15"><input type="number" id="wid" placeholder="宽" value="10"><input type="number" id="hei" placeholder="高" value="5"></div></div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="runLogisticsCalc()">分析物流方案</button>
+            <div id="logistics-cross-validation-alert"></div>
+            <div id="logisticsPreview" class="logistics-box"></div>
+            <div id="logisticsSuggestion"></div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.5 4A1.5 1.5 0 0 0 1 5.5V6h18v-.5A1.5 1.5 0 0 0 17.5 4h-15ZM1 7.5v7A1.5 1.5 0 0 0 2.5 16h15a1.5 1.5 0 0 0 1.5-1.5v-7H1Z" clip-rule="evenodd"/></svg></span>平台及其他费用</div>
+            <div class="grid-2">
+                 <div class="form-group">
+                    <label>Ozon 佣金 (%)</label>
+                    <div class="commission-selector-container" id="commission-selector">
+                        <input type="text" id="comm" value="14" placeholder="选择类目..." readonly>
+                         <div id="menus-wrapper">
+                            <div id="level1-menu" class="dropdown-menu"></div><div id="level2-menu" class="dropdown-menu"></div><div id="level3-menu" class="dropdown-menu"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group"><label>银行收单费 (%)</label><input type="number" id="acq" value="1.5"></div>
+                <div class="form-group"><label>物流代理费 (%)</label><input type="number" id="agent" value="2"></div>
+                <div class="form-group"><label>全损退货率 (%)</label><input type="number" id="returnRate" value="10"></div>
+                <div class="form-group"><label>悲观汇率 (1 CNY=? RUB)</label><input type="number" id="exRate" value="12.5"></div>
+                <div class="form-group"><label>资金占用利息 (年化%)</label><input type="number" id="interestRate" value="5"></div>
+            </div>
+        </div>
+        <button type="button" class="btn-main" onclick="runFinalCalc()">生成定价报告</button>
+    </div>
+
+    <div id="resultPanel">
+        <div class="sticky-box">
+            <div id="main-price-display" class="card">
+                <div class="label">建议售价 (CNY)</div>
+                <div class="price" id="finalPriceCNY">¥ 0.00</div>
+                <div class="sub-price" id="finalPriceRUB">≈ 0 ₽</div>
+            </div>
+            
+            <div id="pricing-strategy-card" class="card">
+                 <div class="strategy-row">
+                    <span class="strategy-label">保本售价 (CNY)</span>
+                    <span class="strategy-value" id="breakeven-cny-display">0.00</span>
+                </div>
+                <div class="strategy-row">
+                    <span class="strategy-label">目标利润率</span>
+                    <span class="strategy-value" id="marginDisplay" style="color: var(--primary);">20%</span>
+                </div>
+                <div style="padding: 10px 0;"><input type="range" id="profitMargin" min="0" max="50" value="20" step="1" style="width:100%;" oninput="updatePriceOnly()"></div>
+                <div class="strategy-row">
+                    <span class="strategy-label">目标净利润 (CNY)</span>
+                    <span class="strategy-value" id="target-profit-cny">0.00</span>
+                </div>
+            </div>
+
+            <div id="verdict-card" class="card"></div>
+            
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 0;">资金时间线分析</div>
+                <div class="timeline-container" id="auditLog"></div>
+            </div>
+
+            <div class="card share-card">
+                <button type="button" class="btn-secondary" onclick="generateShareLink()">生成并复制分享链接</button>
+                <span id="copy-feedback">已复制到剪贴板！</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- 原有的计算逻辑 ---
+const LOGISTICS_DATA = { THRESHOLDS: { price_low: 135, price_high: 635, weight_xs: 500, weight_s: 2000, weight_ps: 5000, weight_max: 30000 }, RATES: { "CEL": { "Extra Small": [{"name": "CEL Express", "fee_per_g": 0.045, "base_fee": 3, "mode": "空运", "days": "5-10天"}, {"name": "CEL Standard", "fee_per_g": 0.035, "base_fee": 3, "mode": "陆空", "days": "10-15天"}, {"name": "CEL Economy", "fee_per_g": 0.025, "base_fee": 3, "mode": "陆运", "days": "15-25天"}], "Budget": [{"name": "CEL Express", "fee_per_g": 0.033, "base_fee": 23, "mode": "空运", "days": "5-10天"}, {"name": "CEL Standard", "fee_per_g": 0.025, "base_fee": 23, "mode": "陆空", "days": "10-15天"}, {"name": "CEL Economy", "fee_per_g": 0.017, "base_fee": 23, "mode": "陆运", "days": "15-25天"}], "Small": [{"name": "CEL Express", "fee_per_g": 0.045, "base_fee": 16, "mode": "空运", "days": "5-10天"}, {"name": "CEL Standard", "fee_per_g": 0.035, "base_fee": 16, "mode": "陆空", "days": "10-15天"}, {"name": "CEL Economy", "fee_per_g": 0.025, "base_fee": 16, "mode": "陆运", "days": "15-25天"}], "Big": [{"name": "CEL Standard", "fee_per_g": 0.025, "base_fee": 36, "mode": "陆空", "vol_divisor": 12000, "days": "10-15天"}, {"name": "CEL Economy", "fee_per_g": 0.017, "base_fee": 36, "mode": "陆运", "vol_divisor": 12000, "days": "15-25天"}], "Premium Small": [{"name": "CEL Express", "fee_per_g": 0.045, "base_fee": 22, "mode": "空运", "days": "5-10天"}, {"name": "CEL Standard", "fee_per_g": 0.035, "base_fee": 22, "mode": "陆空", "days": "10-15天"}, {"name": "CEL Economy", "fee_per_g": 0.025, "base_fee": 22, "mode": "陆运", "days": "15-25天"}], "Premium Big": [{"name": "CEL Standard", "fee_per_g": 0.028, "base_fee": 62, "mode": "陆空", "vol_divisor": 12000, "days": "10-15天"}, {"name": "CEL Economy", "fee_per_g": 0.023, "base_fee": 62, "mode": "陆运", "vol_divisor": 12000, "days": "15-25天"}]}, "GUOO": { "Extra Small": [{"name": "GUOO Express", "fee_per_g": 0.045, "base_fee": 3, "mode": "空运", "days": "5-10天"}, {"name": "GUOO Standard", "fee_per_g": 0.035, "base_fee": 3, "mode": "陆空", "days": "10-15天"}, {"name": "GUOO Economy", "fee_per_g": 0.024, "base_fee": 2.8, "mode": "陆运", "days": "15-20天"}], "Budget": [{"name": "GUOO Standard", "fee_per_g": 0.025, "base_fee": 23, "mode": "陆空", "days": "15-20天"}, {"name": "GUOO Economy", "fee_per_g": 0.017, "base_fee": 23, "mode": "陆运", "days": "15-20天"}], "Small": [{"name": "GUOO Express", "fee_per_g": 0.045, "base_fee": 16, "mode": "空运", "days": "5-10天"}, {"name": "GUOO Standard", "fee_per_g": 0.035, "base_fee": 16, "mode": "陆空", "days": "10-15天"}, {"name": "GUOO Economy", "fee_per_g": 0.025, "base_fee": 16, "mode": "陆运", "days": "15-20天"}], "Big": [{"name": "GUOO Standard", "fee_per_g": 0.025, "base_fee": 36, "mode": "陆空", "days": "10-15天"}, {"name": "GUOO Economy", "fee_per_g": 0.017, "base_fee": 36, "mode": "陆运", "days": "15-20天"}], "Premium Small": [{"name": "GUOO Express", "fee_per_g": 0.045, "base_fee": 22, "mode": "空运", "days": "5-10天"}, {"name": "GUOO Standard", "fee_per_g": 0.035, "base_fee": 22, "mode": "陆空", "days": "10-15天"}, {"name": "GUOO Economy", "fee_per_g": 0.025, "base_fee": 22, "mode": "陆运", "days": "15-20天"}], "Premium Big": [{"name": "GUOO Standard", "fee_per_g": 0.028, "base_fee": 62, "mode": "陆空", "days": "10-15天"}, {"name": "GUOO Economy", "fee_per_g": 0.023, "base_fee": 62, "mode": "陆运", "days": "15-20天"}]}, "UNI": { "Extra Small": [{"name": "UNI Express", "fee_per_g": 0.045, "base_fee": 3, "mode": "空运", "days": "5-10天"}, {"name": "UNI Standard", "fee_per_g": 0.035, "base_fee": 3, "mode": "陆空", "days": "10-15天"}, {"name": "UNI Economy", "fee_per_g": 0.025, "base_fee": 3, "mode": "陆运", "days": "20-25天"}], "Budget": [{"name": "UNI Express", "fee_per_g": 0.033, "base_fee": 23, "mode": "空运", "days": "5-10天"}, {"name": "UNI Standard", "fee_per_g": 0.025, "base_fee": 23, "mode": "陆空", "days": "10-15天"}, {"name": "UNI Economy", "fee_per_g": 0.017, "base_fee": 23, "mode": "陆运", "days": "20-25天"}], "Small": [{"name": "UNI Express", "fee_per_g": 0.045, "base_fee": 16, "mode": "空运", "days": "5-10天"}, {"name": "UNI Standard", "fee_per_g": 0.035, "base_fee": 16, "mode": "陆空", "days": "10-15天"}, {"name": "UNI Economy", "fee_per_g": 0.025, "base_fee": 16, "mode": "陆运", "days": "12-17天"}], "Big": [{"name": "UNI Express", "fee_per_g": 0.033, "base_fee": 36, "mode": "空运", "days": "5-10天"}, {"name": "UNI Standard", "fee_per_g": 0.025, "base_fee": 36, "mode": "陆空", "days": "10-15天"}, {"name": "UNI Economy", "fee_per_g": 0.017, "base_fee": 36, "mode": "陆运", "days": "20-25天"}], "Premium Small": [{"name": "UNI Express", "fee_per_g": 0.045, "base_fee": 22, "mode": "空运", "days": "5-10天"}, {"name": "UNI Standard", "fee_per_g": 0.035, "base_fee": 22, "mode": "陆空", "days": "10-15天"}, {"name": "UNI Economy", "fee_per_g": 0.025, "base_fee": 22, "mode": "陆运", "days": "13-18天"}], "Premium Big": [{"name": "UNI Express", "fee_per_g": 0.033, "base_fee": 62, "mode": "空运", "days": "5-10天"}, {"name": "UNI Standard", "fee_per_g": 0.028, "base_fee": 62, "mode": "陆空", "days": "10-15天"}, {"name": "UNI Economy", "fee_per_g": 0.023, "base_fee": 62, "mode": "陆运", "days": "20-25天"}]}}};
+const commissionData = { "药房商品": { "药店": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 18}], "矫形用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "成人用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 21}], "辅助药品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 15}, {"range": "售价＞5000₽", "rate": 15}], "电子烟及加热系统配件": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 24}, {"range": "售价＞5000₽", "rate": 24}], "维生素和膳食补充剂": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 18}, {"range": "售价＞5000₽", "rate": 18}]}, "家居与汽车用品": { "装饰、清洁与储物": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 18}], "住宅和花园": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 20}], "汽车用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "手动工具和测量仪器": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "康复设备": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 17}], "重型建筑": [{"range": "售价≤1500₽", "rate": 11}, {"range": "1500₽＜售价＜5000₽", "rate": 11}, {"range": "售价＞5000₽", "rate": 11}], "儿童餐具": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 18}], "家具": [{"range": "售价≤1500₽", "rate": 10}, {"range": "1500₽＜售价＜5000₽", "rate": 10}, {"range": "售价＞5000₽", "rate": 10}], "轮胎": [{"range": "售价≤1500₽", "rate": 10}, {"range": "1500₽＜售价＜5000₽", "rate": 10}, {"range": "售价＞5000₽", "rate": 10}], "装饰材料": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 14}], "卫浴设备": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 14}], "日化": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 18}, {"range": "售价＞5000₽", "rate": 18}], "建筑、装修和园艺设备": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 16}, {"range": "售价＞5000₽", "rate": 16}], "新年装饰用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 20}], "电动滑板车": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "船只、马达和充气艇": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 15}, {"range": "售价＞5000₽", "rate": 15}], "自行车": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 15}, {"range": "售价＞5000₽", "rate": 15}], "水过滤器": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "运动手表": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 12}, {"range": "售价＞5000₽", "rate": 12}], "成品房": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14.5}, {"range": "售价＞5000₽", "rate": 14.5}], "汽车、汽车房和特种设备": [{"range": "售价≤1500₽", "rate": 10}, {"range": "1500₽＜售价＜5000₽", "rate": 10}, {"range": "售价＞5000₽", "rate": 10}]}, "美容": { "服装和配饰": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 20.5}], "鞋类": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 12}, {"range": "售价＞5000₽", "rate": 12}], "美容与健康": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 18}], "专业口腔护理": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "外衣": [{"range": "售价≤1500₽", "rate": 10}, {"range": "1500₽＜售价＜5000₽", "rate": 10}, {"range": "售价＞5000₽", "rate": 10}], "专业医疗设备": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 17}, {"range": "售价＞5000₽", "rate": 17}], "其它": [{"range": "售价≤1500₽", "rate": 0}, {"range": "1500₽＜售价＜5000₽", "rate": 9}, {"range": "售价＞5000₽", "rate": 9}]}, "儿童用品": { "儿童纺织品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 19}, {"range": "售价＞5000₽", "rate": 19}], "儿童运动用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 14}], "儿童电子产品、家具、配件": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 20}], "玩具": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 17.5}], "儿童卫生用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 18}, {"range": "售价＞5000₽", "rate": 18}], "婴儿推车和汽车安全座椅": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 20}]}, "宠物用品": { "宠物饲料与农场用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 13}, {"range": "售价＞5000₽", "rate": 13}], "宠物用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 15}], "宠物卫生与护理": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 13}, {"range": "售价＞5000₽", "rate": 13}]}, "快速消费品FMCG": { "食品": [{"range": "售价≤1500₽", "rate": 11}, {"range": "1500₽＜售价＜5000₽", "rate": 11}, {"range": "售价＞5000₽", "rate": 11}], "新鲜食品": [{"range": "售价≤1500₽", "rate": 11}, {"range": "1500₽＜售价＜5000₽", "rate": 11}, {"range": "售价＞5000₽", "rate": 11}], "个人卫生用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 18}, {"range": "售价＞5000₽", "rate": 18}], "隐形眼镜": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 18}, {"range": "售价＞5000₽", "rate": 18}]}, "爱好与运动": { "运动和休闲用品": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 19}, {"range": "售价＞5000₽", "rate": 19}], "兴趣、创意与文具": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 16}], "书籍": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 22}, {"range": "售价＞5000₽", "rate": 22}], "蹦床、游泳池和立式桨板": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 16}, {"range": "售价＞5000₽", "rate": 16}], "运动营养": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 15}, {"range": "售价＞5000₽", "rate": 15}], "运动员营养补充剂": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 18}, {"range": "售价＞5000₽", "rate": 18}]}, "电子产品": { "电子产品配饰": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 20}, {"range": "售价＞5000₽", "rate": 20}], "音频和视频设备配件": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14.5}, {"range": "售价＞5000₽", "rate": 14.5}], "家用电器": [{"range": "售价≤1500₽", "rate": 10}, {"range": "1500₽＜售价＜5000₽", "rate": 10}, {"range": "售价＞5000₽", "rate": 10}], "电视机": [{"range": "售价≤1500₽", "rate": 9}, {"range": "1500₽＜售价＜5000₽", "rate": 9}, {"range": "售价＞5000₽", "rate": 9}], "美容设备": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14}, {"range": "售价＞5000₽", "rate": 16}], "办公电脑设备、收银及仓储设备": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 16}, {"range": "售价＞5000₽", "rate": 16}], "游戏主机及配件、摄影器材": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 12.5}, {"range": "售价＞5000₽", "rate": 12.5}], "电脑外设设备及耗材": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14.5}, {"range": "售价＞5000₽", "rate": 14.5}], "非内置式大型家用电器": [{"range": "售价≤1500₽", "rate": 9}, {"range": "1500₽＜售价＜5000₽", "rate": 9}, {"range": "售价＞5000₽", "rate": 9}], "智能手机和平板电脑": [{"range": "售价≤1500₽", "rate": 11.5}, {"range": "1500₽＜售价＜5000₽", "rate": 11.5}, {"range": "售价＞5000₽", "rate": 11.5}], "电脑及笔记本配件": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 12.5}, {"range": "售价＞5000₽", "rate": 12.5}], "Yandex智能音箱": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14.5}, {"range": "售价＞5000₽", "rate": 14.5}], "嵌入式大型家用电器": [{"range": "售价≤1500₽", "rate": 9}, {"range": "1500₽＜售价＜5000₽", "rate": 9}, {"range": "售价＞5000₽", "rate": 9}], "显示器": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 12.5}, {"range": "售价＞5000₽", "rate": 12.5}], "智能手表与健身手环": [{"range": "售价≤1500₽", "rate": 11.5}, {"range": "1500₽＜售价＜5000₽", "rate": 11.5}, {"range": "售价＞5000₽", "rate": 11.5}], "电子游戏": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 14.5}, {"range": "售价＞5000₽", "rate": 14.5}], "台式电脑": [{"range": "售价≤1500₽", "rate": 9}, {"range": "1500₽＜售价＜5000₽", "rate": 9}, {"range": "售价＞5000₽", "rate": 9}], "电脑设备配件": [{"range": "售价≤1500₽", "rate": 12}, {"range": "1500₽＜售价＜5000₽", "rate": 13.5}, {"range": "售价＞5000₽", "rate": 13.5}], "笔记本电脑": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}], "戴森配件": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}], "索尼耳机": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}], "三星TWS耳机": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}], "三星智能手表与健身手环": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}], "三星智能手机和平板电脑": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}], "苹果设备": [{"range": "售价≤1500₽", "rate": 7}, {"range": "1500₽＜售价＜5000₽", "rate": 7}, {"range": "售价＞5000₽", "rate": 7}], "戴森设备": [{"range": "售价≤1500₽", "rate": 8}, {"range": "1500₽＜售价＜5000₽", "rate": 8}, {"range": "售价＞5000₽", "rate": 8}]}};
+
+let g_logisticsResult = null; let g_data = {};
+class LogisticsEngine { static determineCategory(price, weight) { const t = LOGISTICS_DATA.THRESHOLDS; if (weight > t.weight_max) return { cat: "Overweight", valid: false }; if (price < t.price_low) return { cat: weight <= t.weight_xs ? "Extra Small" : "Budget", valid: true }; if (price < t.price_high) return { cat: weight <= t.weight_s ? "Small" : "Big", valid: true }; return { cat: weight <= t.weight_ps ? "Premium Small" : "Premium Big", valid: true }; } static calculate(price, weight, l, w, h, carrierFilter) { const catRes = this.determineCategory(price, weight); if (!catRes.valid) return { error: `商品异常: ${catRes.cat}` }; const category = catRes.cat; let results = []; for (const [carrier, channels] of Object.entries(LOGISTICS_DATA.RATES)) { if (carrierFilter !== "All" && carrier !== carrierFilter) continue; const channelList = channels[category] || []; channelList.forEach(ch => { let billWeight = weight; let method = "实重"; let warning = null; if (ch.vol_divisor) { const specificVol = (l*w*h)/ch.vol_divisor * 1000; if (specificVol > weight) { billWeight = specificVol; method = `体积重 (/${ch.vol_divisor})`; warning = "抛货风险";} } else { if ((l*w*h)/6000*1000 > weight) warning = "抛货风险"; } const cost = ch.base_fee + (billWeight * ch.fee_per_g); results.push({ carrier, name: ch.name, mode: ch.mode, days: ch.days, cost, billWeight, method, category, warning }); }); } results.sort((a, b) => a.cost - b.cost); return { results, category }; }}
+
+function autoUpdateReferencePrice() { const pdd = parseFloat(document.getElementById('pdd').value); if (pdd > 0 && !document.getElementById('refPrice').value) { document.getElementById('refPrice').value = (pdd * 2.5).toFixed(0); }}
+function runLogisticsCalc() { document.getElementById('logistics-cross-validation-alert').style.display = 'none'; const price = parseFloat(document.getElementById('refPrice').value) || 0; const weight = parseFloat(document.getElementById('weight_g').value) || 0; if (price <= 0 || weight <= 0) { alert("请先填写【参考售价】和【包裹实重】！"); return null; } const [l, w, h] = ['len', 'wid', 'hei'].map(id => parseFloat(document.getElementById(id).value) || 0); const carrier = document.getElementById('carrierSelect').value; const res = LogisticsEngine.calculate(price, weight, l, w, h, carrier); if (res.error) { alert(res.error); return null; } const suggestionEl = document.getElementById('logisticsSuggestion'); suggestionEl.style.display = 'none'; if (res.results.length > 0) { const best = res.results[0]; g_logisticsResult = best; const preview = document.getElementById('logisticsPreview'); preview.style.display = 'block'; preview.innerHTML = `<div class="logistics-header"><span>推荐方案: ${best.name}</span><span>¥${best.cost.toFixed(2)}</span></div><div class="logistics-detail">模式: ${best.mode} | 时效: ${best.days} | 计费重: ${best.billWeight.toFixed(0)}g (${best.method})</div>`; if(best.warning) { preview.innerHTML += `<div class="logistics-warning" style="display:block; margin-top:10px;">⚠️ 警告: ${best.warning}</div>`; suggestionEl.style.display = 'block'; suggestionEl.innerHTML = `<h4>检测到抛货风险，优化建议：</h4><ul><li>使用真空压缩减少商品体积。</li><li>更换更贴合、更紧凑的包装盒。</li><li>如果可更换，尝试选择体积重除数更大的物流渠道。</li></ul>`; } return best; } alert("未找到合适的渠道，请检查筛选条件。"); return null; }
+function runFinalCalc() { try { if(isNaN(parseFloat(document.getElementById('pdd').value)) || parseFloat(document.getElementById('pdd').value) <= 0) { alert("请输入【商品采购价】！"); document.getElementById('pdd').focus(); return; } if (!g_logisticsResult && !runLogisticsCalc()) return; document.getElementById('resultPanel').style.display = 'block'; const pdd = parseFloat(document.getElementById('pdd').value); const domShip = parseFloat(document.getElementById('domShip').value) || 0; const cel = parseFloat(document.getElementById('cel').value) || 0; const cashPrincipal = pdd + domShip + cel; const interestCost = cashPrincipal * (parseFloat(document.getElementById('interestRate').value)/100) * (2/12); const shipDebt = g_logisticsResult.cost; const baseCost = cashPrincipal + interestCost + shipDebt; const riskMultiplier = 1 / (1 - (parseFloat(document.getElementById('returnRate').value) / 100)); const realCost = baseCost * riskMultiplier; const riskTax = realCost - baseCost; let flowTaxRate = 0; const flowType = document.getElementById('monthlyFlow').value; if(flowType === 'warn') flowTaxRate = 0.01; if(flowType === 'danger') flowTaxRate = 0.03; const commRate = parseFloat(document.getElementById('comm').value)/100; const agentRate = parseFloat(document.getElementById('agent').value)/100; const acqRate = parseFloat(document.getElementById('acq').value)/100; const platformCut = commRate + agentRate + acqRate + flowTaxRate; const keepRatio = (1 - platformCut) * (1 - 0.01); g_data = { realCost, keepRatio, exRate: parseFloat(document.getElementById('exRate').value), cashPrincipal, interestCost, shipDebt, riskTax, baseCost, pdd, domShip, cel, acqRate, commRate, agentRate, flowTaxRate}; updatePriceOnly(); renderLog(); if(window.innerWidth <= 1000) document.getElementById('resultPanel').scrollIntoView({behavior: 'smooth'}); } catch (e) { console.error(e); alert("计算出错: " + e.message); }}
+
+function updatePriceOnly() { if (!g_data || !g_data.realCost) return; const margin = parseFloat(document.getElementById('profitMargin').value) / 100; document.getElementById('marginDisplay').innerText = (margin * 100).toFixed(0) + "%"; const targetNetProfit = g_data.realCost / (1 - margin) - g_data.realCost; const grossRevenue = g_data.realCost + targetNetProfit; const targetGrossPriceCNY = grossRevenue / g_data.keepRatio; const breakEvenGrossPriceCNY = g_data.realCost / g_data.keepRatio; const finalRUB = targetGrossPriceCNY * g_data.exRate; document.getElementById('breakeven-cny-display').innerText = breakEvenGrossPriceCNY.toFixed(2); document.getElementById('target-profit-cny').innerText = targetNetProfit.toFixed(2); document.getElementById('finalPriceCNY').innerText = `¥ ${targetGrossPriceCNY.toFixed(2)}`; document.getElementById('finalPriceRUB').innerText = `≈ ${Math.ceil(finalRUB)} ₽`; g_data.netProfit = targetNetProfit; g_data.grossCNY = targetGrossPriceCNY; renderVerdict(); crossValidateLogistics(); }
+
+function renderLog() { const fmt = (n) => n ? n.toFixed(2) : '0.00'; const d = g_data; const acqCost = d.grossCNY * d.acqRate; const commCost = d.grossCNY * d.commRate; const agentCost = d.grossCNY * d.agentRate; const taxCost = d.grossCNY * d.flowTaxRate; let html = `<div class="timeline-item sale"><div class="timeline-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M3.125 5.568c.328-.13.68-.233 1.05-.308A8.956 8.956 0 0 1 10 4.5c1.48 0 2.868.344 4.12.953.37.102.72.206 1.05.337V15.25a.75.75 0 0 1-1.06.671L10 13.444l-4.12 2.477A.75.75 0 0 1 4.75 15.25V5.568Z"/><path d="M4.75 4.93A8.931 8.931 0 0 1 10 4c1.553 0 3.002.38 4.25.93V14.19l-3.93-2.358a.75.75 0 0 0-.64 0L4.75 14.19V4.93Z"/></svg></div><div class="timeline-title"><span>客户下单</span><span class="value" style="color:var(--green)">+${fmt(d.grossCNY)}元</span></div><div class="timeline-desc">客户付款，产生税前总营收。银行立即按 <span class="detail">${(d.acqRate*100).toFixed(1)}%</span> 的费率扣除 <span class="detail">${fmt(acqCost)}元</span> 的收单费。</div></div><div class="timeline-item cost"><div class="timeline-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M2.5 4.5a.5.5 0 0 1 0-1h15a.5.5 0 0 1 0 1h-15Z"/><path fill-rule="evenodd" d="M1.656 6.344a.5.5 0 0 1 .64-.099l7.204 4.323 7.204-4.323a.5.5 0 0 1 .54 1.002l-7.5 4.5a.5.5 0 0 1-.54 0l-7.5-4.5a.5.5 0 0 1-.099-1.002Z" clip-rule="evenodd"/><path d="M1.75 10.5a.75.75 0 0 0-1.5 0v3.582c0 .636.372 1.206.942 1.472l6.25 3.016a.75.75 0 0 0 .616 0l6.25-3.016A1.75 1.75 0 0 0 19.75 14.082V10.5a.75.75 0 0 0-1.5 0v3.582c0 .054-.03.103-.078.126l-6.25 3.016a.25.25 0 0 1-.208 0l-6.25-3.016a.25.25 0 0 1-.078-.126V10.5Z"/></svg></div><div class="timeline-title"><span>采购与发货</span><span class="value val-red">-${fmt(d.cashPrincipal + d.shipDebt)}</span></div><div class="timeline-desc">你采购商品(<span class="detail">${fmt(d.pdd)}</span>)并发货，产生现金支出(<span class="detail">${fmt(d.cashPrincipal)}</span>)和国际运费(<span class="detail">${fmt(d.shipDebt)}</span>)。</div></div> <div class="timeline-item platform"><div class="timeline-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 10.819l.504.168c.14.047.246.173.293.319l.168.504c.047.14.173.246.319.293l.504.168c.14.047.246.173.293.319l.168.504a.75.75 0 0 1-1.414.258l-.168-.504a.75.75 0 0 0-.293-.319l-.504-.168a.75.75 0 0 0-.319-.293l-.504-.168a.75.75 0 0 1 .258-1.414Zm-4.5 0l.504.168c.14.047.246.173.293.319l.168.504c.047.14.173.246.319.293l.504.168c.14.047.246.173.293.319l.168.504a.75.75 0 0 1-1.414.258l-.168-.504a.75.75 0 0 0-.293-.319l-.504-.168a.75.75 0 0 0-.319-.293l-.504-.168a.75.75 0 0 1 .258-1.414ZM10 2.5a.75.75 0 0 1 .75.75v.505l.504.168c.14.047.246.173.293.319l.168.504c.047.14.173.246.319.293l.504.168a.75.75 0 0 0 0 1.318l-.504.168a.75.75 0 0 0-.319.293l-.168.504a.75.75 0 0 0-.293.319l-.504.168a.75.75 0 0 1-1.018-1.018l.504-.168a.75.75 0 0 0 .319-.293l.168-.504a.75.75 0 0 0 .293-.319l.504-.168V3.25a.75.75 0 0 1 .75-.75Z"/></svg></div><div class="timeline-title"><span>平台抽成</span><span class="value val-purple">-${fmt(commCost + agentCost + taxCost)}</span></div><div class="timeline-desc">Ozon扣除 <span class="detail">${fmt(commCost)}元</span> 佣金, <span class="detail">${fmt(agentCost)}元</span> 代理费和 <span class="detail">${fmt(taxCost)}元</span> 税费。</div></div><div class="timeline-item profit"><div class="timeline-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M1 5.5A1.5 1.5 0 0 1 2.5 4h15A1.5 1.5 0 0 1 19 5.5v9A1.5 1.5 0 0 1 17.5 16h-15A1.5 1.5 0 0 1 1 14.5v-9ZM10 9a.75.75 0 0 0-1.5 0v2.5a.75.75 0 0 0 1.5 0v-2.5Z" clip-rule="evenodd" /></svg></div><div class="timeline-title"><span>回款与利润</span><span class="value" style="color:var(--primary)">+${fmt(d.netProfit)}</span></div><div class="timeline-desc">约45-60天后，扣除所有费用的最终回款到账。你的单件净利润为 <strong class="detail">${fmt(d.netProfit)}元</strong>，资金占用成本为 <strong style="color:var(--purple)">${fmt(d.interestCost)}元</strong>。</div></div>`; document.getElementById('auditLog').innerHTML = html; }
+
+function renderVerdict() { const verdictCard = document.getElementById('verdict-card'); if (!g_data || g_data.netProfit === undefined) { verdictCard.innerHTML = ''; return; } const { netProfit, cashPrincipal } = g_data; const roi = cashPrincipal > 0 ? (netProfit / cashPrincipal) * 100 : 0; let summaryHTML = ''; if (netProfit > 0 && roi >= 30) { summaryHTML = `<div id="verdict-summary" style="background-color: #eaf6f0; color: #2f6f4d;"><strong>结论：健康定价。</strong> 利润率良好，投资回报率高，有抵御风险的能力。</div>`; } else if (netProfit > 0) { summaryHTML = `<div id="verdict-summary" style="background-color: #fffbe6; color: #946800;"><strong>结论：注意风险。</strong> 虽有利润，但投资回报率较低，建议适当提价或优化成本。</div>`; } else { summaryHTML = `<div id="verdict-summary" style="background-color: #fff5f5; color: #c53030;"><strong>结论：亏损！</strong> 当前定价低于保本底价，请立即调整。</div>`; } verdictCard.innerHTML = `<div class="card-title" style="margin-bottom: 15px;">最终分析</div><div class="verdict-row"><span>投资回报率 (ROI)</span><span style="font-weight:700; color: ${roi > 0 ? 'var(--green)' : 'var(--red)'};">${roi.toFixed(1)}%</span></div>${summaryHTML}`; }
+
+function crossValidateLogistics() { if (!g_data.grossCNY || !g_logisticsResult) return; const weight = parseFloat(document.getElementById('weight_g').value) || 0; const alertEl = document.getElementById('logistics-cross-validation-alert'); const newCategoryResult = LogisticsEngine.determineCategory(g_data.grossCNY, weight); if (newCategoryResult.cat !== g_logisticsResult.category) { alertEl.innerHTML = `⚠️ 注意：根据当前定价，物流分组已变化，请重新【分析物流方案】以获取精准成本！`; alertEl.style.display = 'block'; } else { alertEl.style.display = 'none'; }}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadFromShareLink();
+    const selectorContainer = document.getElementById('commission-selector');
+    const commInput = document.getElementById('comm');
+    const menusWrapper = document.getElementById('menus-wrapper');
+    const level1Menu = document.getElementById('level1-menu');
+    const level2Menu = document.getElementById('level2-menu');
+    const level3Menu = document.getElementById('level3-menu');
+    const hideAll = () => { menusWrapper.style.display = 'none'; };
+    const positionSubMenu = (menu, parentItem) => { menu.style.position = 'fixed'; const parentRect = parentItem.getBoundingClientRect(); menu.style.display = 'block'; menu.style.visibility = 'hidden'; const menuRect = menu.getBoundingClientRect(); menu.style.visibility = 'visible'; let top = parentRect.top; let left = parentRect.right; if (left + menuRect.width > window.innerWidth) { left = parentRect.left - menuRect.width; } if (top + menuRect.height > window.innerHeight) { top = window.innerHeight - menuRect.height - 5; } if (top < 0) { top = 5; } menu.style.top = `${top}px`; menu.style.left = `${left}px`; };
+    const buildMenu = (menuEl, data, onEnter, isFinalLevel) => { menuEl.innerHTML = ''; const fragment = document.createDocumentFragment(); if (isFinalLevel) { data.forEach(itemData => { const item = document.createElement('div'); item.className = 'menu-item'; item.textContent = `${itemData.range} (${itemData.rate}%)`; item.addEventListener('click', (e) => { e.stopPropagation(); commInput.value = itemData.rate; hideAll(); }); fragment.appendChild(item); }); } else { Object.keys(data).forEach(key => { const item = document.createElement('div'); item.className = 'menu-item has-submenu'; item.textContent = key; item.addEventListener('mouseenter', (e) => onEnter(key, e.currentTarget)); fragment.appendChild(item); }); } menuEl.appendChild(fragment); };
+    commInput.addEventListener('click', (e) => { e.stopPropagation(); if (menusWrapper.style.display === 'block') { hideAll(); return; } menusWrapper.style.position = 'absolute'; buildMenu(level1Menu, commissionData, (key, item) => { level3Menu.style.display = 'none'; buildMenu(level2Menu, commissionData[key], (key2, item2) => { buildMenu(level3Menu, commissionData[key][key2], null, true); positionSubMenu(level3Menu, item2); }, false); positionSubMenu(level2Menu, item); }, false); menusWrapper.style.display = 'block'; level1Menu.style.display = 'block'; level1Menu.style.position = 'static'; const wrapperRect = menusWrapper.getBoundingClientRect(); if (wrapperRect.bottom > window.innerHeight) { menusWrapper.style.top = 'auto'; menusWrapper.style.bottom = '100%'; menusWrapper.style.paddingBottom = '5px'; } else { menusWrapper.style.top = '100%'; menusWrapper.style.bottom = 'auto'; menusWrapper.style.paddingBottom = '0'; } });
+    document.addEventListener('click', hideAll);
+    selectorContainer.addEventListener('click', e => e.stopPropagation());
+});
+
+function generateShareLink() {
+    const inputIds = ['pdd', 'domShip', 'cel', 'refPrice', 'weight_g', 'len', 'wid', 'hei', 'comm', 'agent', 'acq', 'returnRate', 'exRate', 'interestRate'];
+    const selectIds = ['monthlyFlow', 'carrierSelect'];
+    const dataToShare = {};
+    inputIds.forEach(id => dataToShare[id] = document.getElementById(id).value);
+    selectIds.forEach(id => dataToShare[id] = document.getElementById(id).value);
+    try {
+        const jsonString = JSON.stringify(dataToShare);
+        const base64String = btoa(encodeURIComponent(jsonString));
+        const url = `${window.location.protocol}//${window.location.host}${window.location.pathname}#data=${base64String}`;
+        navigator.clipboard.writeText(url).then(() => {
+            const feedback = document.getElementById('copy-feedback');
+            feedback.style.opacity = '1';
+            setTimeout(() => { feedback.style.opacity = '0'; }, 2500);
+        }).catch(err => {
+            console.error('复制失败: ', err);
+            alert("复制失败，请手动复制浏览器地址栏中的链接。");
+        });
+        window.location.hash = `data=${base64String}`;
+    } catch (e) {
+        console.error("生成分享链接失败:", e);
+        alert("生成分享链接失败！");
+    }
+}
+
+function loadFromShareLink() {
+    if (window.location.hash && window.location.hash.startsWith('#data=')) {
+        try {
+            const base64String = window.location.hash.substring(6);
+            const jsonString = decodeURIComponent(atob(base64String));
+            const sharedData = JSON.parse(jsonString);
+            Object.keys(sharedData).forEach(id => {
+                const element = document.getElementById(id);
+                if (element) { element.value = sharedData[id]; }
+            });
+            setTimeout(runFinalCalc, 100);
+        } catch (e) {
+            console.error("解析分享链接失败:", e);
+        }
+    }
+}
+</script>
+
+<!-- --- 新增的密码验证脚本 --- -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- 会员访问密码设置 ---
+    // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+    // vvv  请在这里修改你的密码，建议使用复杂的密码  vvv
+    const correctPassword = "your_secret_password_123";
+    // ^^^  请在这里修改你的密码，建议使用复杂的密码  ^^^
+    // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    const overlay = document.getElementById('password-overlay');
+    const submitBtn = document.getElementById('password-submit');
+    const passwordInput = document.getElementById('password-input');
+
+    // 隐藏主内容
+    const mainContainer = document.querySelector('.container');
+    mainContainer.style.display = 'none';
+
+    function checkPassword() {
+        if (passwordInput.value === correctPassword) {
+            overlay.style.display = 'none';
+            mainContainer.style.display = 'grid'; // 恢复原来的 display 属性
+        } else {
+            alert('密码错误，请联系管理员获取！');
+        }
+    }
+
+    submitBtn.addEventListener('click', checkPassword);
+    passwordInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            checkPassword();
+        }
+    });
+});
+</script>
+
+</body>
+</html>
